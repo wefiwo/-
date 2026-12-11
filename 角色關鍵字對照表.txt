@@ -70,7 +70,7 @@ AZKi：AZKi、AZKiART
 さくらみこ：さくらみこ、miko_Art
 ロボ子さん：ロボ子さん、ロボ子Art
 白上フブキ：白上フブキ、絵フブキ
-アキ．ローゼンタール：アキ．ローゼンタール、アロ絵
+アキ．ローゼンタール：アキ．ローゼンタール、アロ絵、アキローゼンタール
 夏色まつり：夏色まつり、祭絵
 赤井はあと：赤井はあと、はあとart
 大神ミオ：大神ミオ、みおーん絵
@@ -92,39 +92,39 @@ AZKi：AZKi、AZKiART
 桃鈴ねね：桃鈴ねね、ねねアルバム
 獅白ぼたん：獅白ぼたん、ししらーと
 尾丸ポルカ：尾丸ポルカ、絵まる
-ラプラス・ダークネス：ラプラス・ダークネス、Laplus_Artdesu
+ラプラス・ダークネス：ラプラス・ダークネス、Laplus_Artdesu、ラプラスダークネス
 鷹嶺ルイ：鷹嶺ルイ、Luillust
 博衣こより：博衣こより、こよりすけっち
 風真いろは：風真いろは、いろはにも絵を
-Ayunda Risu：Ayunda Risu、GambaRisu
-Moona Hoshinova：Moona Hoshinova、HoshinovArt
-Airani Iofifteen：Airani Iofifteen、ioarts
-Kureiji Ollie：Kureiji Ollie、graveyART
-Anya Melfissa：Anya Melfissa、anyatelier
-Pavolia Reine：Pavolia Reine、Reinessance
-Vestia Zeta：Vestia Zeta、Zetacrylic
-Kaela Kovalskia：Kaela Kovalskia、inKaela
-Kobo Kanaeru：Kobo Kanaeru、AeruSeni
-Mori Calliope：Mori Calliope、callillust、カリイラスト
-Takanashi Kiara：Takanashi Kiara、artsofashes、絵エックス
-Ninomae Ina'nis：Ninomae Ina'nis、inART、いなート
-Gawr Gura：Gawr Gura、gawrt
-Watson Amelia：Watson Amelia、ameliaRT
-Shiori Novella：Shiori Novella、ShiorinSketch
-Koseki Bijou：Koseki Bijou、bijouwled
-Nerissa Ravencroft：Nerissa Ravencroft、RavenCrafts
-Fuwawa Abyssgard：Fuwawa Abyssgard、FWMCpix
-Mococo Abyssgard：Mococo Abyssgard、FWMCpix
-Elizabeth Rose Bloodflame：Elizabeth Rose Bloodflame、BloodflameArt
-Gigi Murin：Gigi Murin、rkggk
-Cecilia Immergreen：Cecilia Immergreen、Immergination
-Raora Panthera：Raora Panthera、RaorArt
+Ayunda Risu：Ayunda Risu、GambaRisu、AyundaRisu
+Moona Hoshinova：Moona Hoshinova、HoshinovArt、MoonaHoshinova
+Airani Iofifteen：Airani Iofifteen、ioarts、AiraniIofifteen
+Kureiji Ollie：Kureiji Ollie、graveyART、KureijiOllie
+Anya Melfissa：Anya Melfissa、anyatelier、AnyaMelfissa
+Pavolia Reine：Pavolia Reine、Reinessance、PavoliaReine
+Vestia Zeta：Vestia Zeta、Zetacrylic、VestiaZeta
+Kaela Kovalskia：Kaela Kovalskia、inKaela、KaelaKovalskia
+Kobo Kanaeru：Kobo Kanaeru、AeruSeni、KoboKanaeru
+Mori Calliope：Mori Calliope、callillust、カリイラスト、MoriCalliope
+Takanashi Kiara：Takanashi Kiara、artsofashes、絵エックス、TakanashiKiara
+Ninomae Ina'nis：Ninomae Ina'nis、inART、いなート、NinomaeInanis
+Gawr Gura：Gawr Gura、gawrt、GawrGura
+Watson Amelia：Watson Amelia、ameliaRT、WatsonAmelia
+Shiori Novella：Shiori Novella、ShiorinSketch、ShioriNovella
+Koseki Bijou：Koseki Bijou、bijouwled、KosekiBijou
+Nerissa Ravencroft：Nerissa Ravencroft、RavenCrafts、NerissaRavencroft
+Fuwawa Abyssgard：Fuwawa Abyssgard、FWMCpix、FuwawaAbyssgard
+Mococo Abyssgard：Mococo Abyssgard、FWMCpix、MococoAbyssgard
+Elizabeth Rose Bloodflame：Elizabeth Rose Bloodflame、BloodflameArt、ElizabethRoseBloodflame
+Gigi Murin：Gigi Murin、rkggk、GigiMurin
+Cecilia Immergreen：Cecilia Immergreen、Immergination、CeciliaImmergreen
+Raora Panthera：Raora Panthera、RaorArt、RaoraPanthera
 火威青：火威青、青ペン
 音乃瀬奏：音乃瀬奏、Artnose
 一条莉々華：一条莉々華、ririkart
 儒烏風亭らでん：儒烏風亭らでん、らでん似繪
 轟はじめ：轟はじめ、はじめ武勇傳
-響咲 リオナ：響咲 リオナ、リオナート
+響咲 リオナ：響咲 リオナ、リオナート、響咲リオナ
 虎金妃笑虎：虎金妃笑虎、ニコたん描いたん
 水宮枢：水宮枢、すくすく枢、AIすくすく枢
 輪堂千速：輪堂千速、もはやちはや
