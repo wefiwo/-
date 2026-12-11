@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         抓圖 Bot - X/IG/FB 按讚自動蒐集
 // @namespace    ponytail
-// @version      6.3
+// @version      6.4
 // @description  在 X、Instagram 或 Facebook 按讚符合角色 Hashtag 的貼文時，自動送去自己的 Discord 機器人後端收藏；X 上轉推、或按讚的貼文只標了遊戲名（#鳴潮）沒標角色時，彈出輸入框手動指定角色；Alt+Q/Alt+W 快捷鍵切換本機開關
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -377,16 +377,31 @@
     );
   } else if (!isInstagram) {
     // ───────────────────────── X / Twitter ─────────────────────────
+    // 2026-12 X 改版拿掉了所有 data-testid（article、讚/轉推按鈕、tweetText 全都沒了），按鈕改成
+    // <use href="#icon-heart|#icon-repost"> 圖示 + aria-pressed 表示狀態。新舊兩種選擇器都留著，
+    // 以防 X 對部分帳號還在推舊版。
+    const OLD_LIKE = '[data-testid="like"]';
+    const NEW_LIKE = 'button[aria-pressed="false"]:has(use[href="#icon-heart"])'; // 未按讚狀態
+    const OLD_REPOST = '[data-testid="retweet"]';
+    const NEW_REPOST = 'button:has(use[href="#icon-repost"])';
+
     function detectMediaType(article) {
-      if (article.querySelector('[data-testid="videoPlayer"]')) return "video";
-      if (article.querySelector('[data-testid="tweetPhoto"]')) return "photo";
+      if (article.querySelector('[data-testid="videoPlayer"], video, img[src*="video_thumb"]')) return "video";
+      if (article.querySelector('[data-testid="tweetPhoto"], img[src*="pbs.twimg.com/media"]')) return "photo";
       return null;
     }
 
     function extractTweetLink(article) {
-      const link = article.querySelector('a[href*="/status/"] time')?.closest("a");
-      const m = link?.href?.match(/^https:\/\/(?:x|twitter)\.com\/([^/]+)\/status\/(\d+)/);
-      return m ? { url: `https://x.com/${m[1]}/status/${m[2]}`, author: m[1] } : null;
+      // 新版時間戳連結裡已經沒有 <time>，改抓第一個「/帳號/status/數字」結尾的連結（不含 /photo/1 這種）。
+      for (const a of article.querySelectorAll('a[href*="/status/"]')) {
+        const m = (a.getAttribute("href") || "").match(/^(?:https:\/\/(?:x|twitter)\.com)?\/([^/]+)\/status\/(\d+)$/);
+        if (m) return { url: `https://x.com/${m[1]}/status/${m[2]}`, author: m[1] };
+      }
+      return null;
+    }
+
+    function tweetTextOf(article) {
+      return (article.querySelector('[data-testid="tweetText"]') || article.querySelector("div[lang]"))?.innerText || "";
     }
 
     // 自動翻譯時畫面顯示譯文、hashtag 比對不到——先切回原文抓字，比完再切回翻譯顯示。
@@ -395,10 +410,10 @@
 
     function readOriginalText(article, cb) {
       const showOriginalBtn = findButtonByText(article, SHOW_ORIGINAL_PHRASES);
-      if (!showOriginalBtn) return cb(article.querySelector('[data-testid="tweetText"]')?.innerText || "");
+      if (!showOriginalBtn) return cb(tweetTextOf(article));
       showOriginalBtn.click();
       setTimeout(() => {
-        const text = article.querySelector('[data-testid="tweetText"]')?.innerText || "";
+        const text = tweetTextOf(article);
         findButtonByText(article, SHOW_TRANSLATION_PHRASES)?.click();
         cb(text);
       }, 500);
@@ -532,12 +547,29 @@
       "click",
       (ev) => {
         if (retweetAddEnabled()) {
-          const retweetBtn = ev.target.closest('[data-testid="retweet"]');
+          const retweetBtn = ev.target.closest(`${OLD_REPOST}, ${NEW_REPOST}`);
           if (retweetBtn) {
-            pendingRetweetArticle = retweetBtn.closest('article[data-testid="tweet"]');
-            return console.log("[抓圖收藏] 偵測到轉推按鈕，等確認轉推…");
+            const article = retweetBtn.closest("article");
+            pendingRetweetArticle = article;
+            console.log("[抓圖收藏] 偵測到轉推按鈕，等確認轉推…");
+            // 新版的確認選單結構未知（沒有 testid 可認），改成不看選單、直接盯這則貼文的轉推按鈕：
+            // 變成 aria-pressed="true" 就代表真的轉推成功了。15 秒內沒變就當作取消。
+            if (article && retweetBtn.matches(NEW_REPOST) && retweetBtn.getAttribute("aria-pressed") !== "true") {
+              let tries = 0;
+              const timer = setInterval(() => {
+                const btn = article.isConnected && article.querySelector(NEW_REPOST);
+                if (btn && btn.getAttribute("aria-pressed") === "true" && pendingRetweetArticle === article) {
+                  clearInterval(timer);
+                  pendingRetweetArticle = null;
+                  loadHashtags((tags) => promptManualAdd(article, tags));
+                } else if (++tries > 50 || !article.isConnected) {
+                  clearInterval(timer);
+                }
+              }, 300);
+            }
+            return;
           }
-          const retweetConfirmBtn = ev.target.closest('[data-testid="retweetConfirm"]');
+          const retweetConfirmBtn = ev.target.closest('[data-testid="retweetConfirm"]'); // 舊版確認選單
           if (retweetConfirmBtn) {
             const retweetArticle = pendingRetweetArticle;
             pendingRetweetArticle = null;
@@ -546,16 +578,16 @@
           }
         }
 
-        const likeBtn = ev.target.closest('[data-testid="like"]'); // 未按讚狀態的按鈕
+        const likeBtn = ev.target.closest(`${OLD_LIKE}, ${NEW_LIKE}`); // 未按讚狀態的按鈕
         if (!likeBtn) return;
-        const article = likeBtn.closest('article[data-testid="tweet"]');
-        if (!article) return;
+        const article = likeBtn.closest("article");
+        if (!article) return console.log("[抓圖收藏] 按了讚但找不到貼文外框（選擇器可能要調整）");
 
         const mediaType = detectMediaType(article);
-        if (!mediaType) return;
+        if (!mediaType) return console.log("[抓圖收藏] 這則沒有圖片或影片，略過");
 
         const link = extractTweetLink(article);
-        if (!link) return;
+        if (!link) return console.log("[抓圖收藏] 抓不到貼文連結，略過（選擇器可能要調整）");
 
         readOriginalText(article, (text) => {
           loadHashtags((tags) => {
