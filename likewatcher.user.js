@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         抓圖 Bot - X/IG/FB 按讚自動蒐集
 // @namespace    ponytail
-// @version      6.5
+// @version      6.6
 // @description  在 X、Instagram 或 Facebook 按讚符合角色 Hashtag 的貼文時，自動送去自己的 Discord 機器人後端收藏；X 上轉推、或按讚的貼文只標了遊戲名（#鳴潮）沒標角色時，彈出輸入框手動指定角色；Alt+Q/Alt+W 快捷鍵切換本機開關
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -410,7 +410,12 @@
     }
 
     function tweetTextOf(article) {
-      return (article.querySelector('[data-testid="tweetText"]') || article.querySelector("div[lang]"))?.innerText || "";
+      const body = (article.querySelector('[data-testid="tweetText"]') || article.querySelector("div[lang]"))?.innerText || "";
+      // 改版後 div[lang] 可能抓到別塊、或顯示的是翻譯——hashtag 連結的 href 永遠是原文，一起補上
+      const tags = [...article.querySelectorAll('a[href*="/hashtag/"]')].map((a) => {
+        try { return "#" + decodeURIComponent(a.getAttribute("href").split("/hashtag/")[1].split("?")[0]); } catch { return ""; }
+      });
+      return [body, ...tags].join(" ");
     }
 
     // 自動翻譯時畫面顯示譯文、hashtag 比對不到——先切回原文抓字，比完再切回翻譯顯示。
