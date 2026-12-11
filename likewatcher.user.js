@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         抓圖 Bot - X/IG/FB 按讚自動蒐集
 // @namespace    ponytail
-// @version      6.4
+// @version      6.5
 // @description  在 X、Instagram 或 Facebook 按讚符合角色 Hashtag 的貼文時，自動送去自己的 Discord 機器人後端收藏；X 上轉推、或按讚的貼文只標了遊戲名（#鳴潮）沒標角色時，彈出輸入框手動指定角色；Alt+Q/Alt+W 快捷鍵切換本機開關
 // @match        https://x.com/*
 // @match        https://twitter.com/*
@@ -226,6 +226,7 @@
 
   const isInstagram = /(^|\.)instagram\.com$/.test(location.hostname);
   const isFacebook = /(^|\.)facebook\.com$/.test(location.hostname);
+  console.log(`[抓圖收藏] v${GM_info.script.version} 已載入`);
 
   if (isFacebook) {
     // ───────────────────────── Facebook ─────────────────────────
@@ -381,7 +382,15 @@
     // <use href="#icon-heart|#icon-repost"> 圖示 + aria-pressed 表示狀態。新舊兩種選擇器都留著，
     // 以防 X 對部分帳號還在推舊版。
     const OLD_LIKE = '[data-testid="like"]';
-    const NEW_LIKE = 'button[aria-pressed="false"]:has(use[href="#icon-heart"])'; // 未按讚狀態
+    // 新版愛心：未按讚是 <use href="#icon-heart">，已按讚換成 <svg data-icon="icon-heart…">。
+    const HEART = 'button:has(use[href^="#icon-heart"], svg[data-icon^="icon-heart"])';
+    // 新版按鈕在 pointerdown 當下就切成 aria-pressed="true"，等 click 觸發時已經看不出按之前的狀態——
+    // 只能在 pointerdown 記住「這次是從未按讚狀態按下去的」，click 時再拿來判斷是按讚還是取消讚。
+    let heartDown = { at: 0, wasUnliked: false };
+    document.addEventListener("pointerdown", (ev) => {
+      const btn = ev.target.closest(HEART);
+      if (btn) heartDown = { at: Date.now(), wasUnliked: btn.getAttribute("aria-pressed") !== "true" };
+    }, true);
     const OLD_REPOST = '[data-testid="retweet"]';
     const NEW_REPOST = 'button:has(use[href="#icon-repost"])';
 
@@ -578,8 +587,14 @@
           }
         }
 
-        const likeBtn = ev.target.closest(`${OLD_LIKE}, ${NEW_LIKE}`); // 未按讚狀態的按鈕
-        if (!likeBtn) return;
+        let likeBtn = ev.target.closest(OLD_LIKE); // 舊版：未按讚狀態的按鈕
+        if (!likeBtn) {
+          likeBtn = ev.target.closest(HEART);
+          if (!likeBtn) return;
+          const recent = Date.now() - heartDown.at < 2000;
+          const wasUnliked = recent ? heartDown.wasUnliked : likeBtn.getAttribute("aria-pressed") !== "true";
+          if (!wasUnliked) return console.log("[抓圖收藏] 這次是取消讚，略過");
+        }
         const article = likeBtn.closest("article");
         if (!article) return console.log("[抓圖收藏] 按了讚但找不到貼文外框（選擇器可能要調整）");
 
